@@ -8,6 +8,47 @@ stop-loss, take-profit targets, position size — all calculated from your real 
 
 ---
 
+## Quick Setup (Multi-PC Sync)
+
+### On a new PC (or fresh clone)
+
+```bash
+# Clone the repository
+git clone https://github.com/jlvisualdg/cava-trading-framework.git
+cd cava-trading-framework
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Copy your personal portfolio config (from another PC)
+# The .gitignore excludes _config/portfolio.json for security
+# Copy it manually from your main PC: _config/portfolio.json
+
+# Test the system
+python portfolio.py --account 2055 --risk 2.0
+```
+
+### Sync latest changes between PCs
+
+After making updates on one PC:
+```bash
+cd H:\Vibes\Investing\cava
+git add .
+git commit -m "Update: [describe your change]"
+git push origin master
+```
+
+On another PC:
+```bash
+cd path/to/cava-trading-framework
+git pull origin master
+```
+
+**⚠️ Important**: `portfolio.json` is excluded from git (in `.gitignore`) to protect your real account data.
+Copy it manually between PCs or keep it in sync via Dropbox/OneDrive.
+
+---
+
 ## Daily routine
 
 ```bash
