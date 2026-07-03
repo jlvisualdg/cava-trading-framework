@@ -1,0 +1,3 @@
+snapshot_date,week_key,total_value,total_invested,total_pnl,total_pnl_pct,cash,num_holdings,num_buy,num_sell,num_caution,top_performer,worst_performer,spy_macro,spy_gamma,vix_level,win_rate_pct
+2026-05-30,2026-W22,1805.53,1352.48,453.05,33.5,250.0,22,19,1,2,AMD,MSTR,BULL,GAMMA_POS,15.32,25.0
+2026-06-12,2026-W24,1740.29,1427.24,313.05,21.9,271.97,17,6,1,9,TSM,ADAUSD,BULL,GAMMA_POS,18.54,25.0

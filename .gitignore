@@ -1,0 +1,38 @@
+# Cache files
+.cache/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# Real account data — do not commit
+_config/portfolio.json
+_config/risk_rules.md
+
+# Logs and signals
+signals_log.json
+signals_log.csv
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment
+.env
+.env.local
+*.local
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+*~
+
+# Python
+venv/
+env/
+.Python

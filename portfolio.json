@@ -1,0 +1,33 @@
+{
+  "cash": 250.00,
+  "account_total": 2500.00,
+  "holdings": [
+    {"ticker": "TSM",     "cost_basis": 187.66, "notes": ""},
+    {"ticker": "NVDA",    "cost_basis": 166.57, "notes": ""},
+    {"ticker": "BTC-USD", "cost_basis": null,   "notes": "crypto"},
+    {"ticker": "AMZN",    "cost_basis": 48.16,  "notes": ""},
+    {"ticker": "GLDM",    "cost_basis": 210.90, "notes": ""},
+    {"ticker": "PLTR",    "cost_basis": 13.29,  "notes": ""},
+    {"ticker": "NU",      "cost_basis": 93.92,  "notes": ""},
+    {"ticker": "MSFT",    "cost_basis": 84.26,  "notes": ""},
+    {"ticker": "ETH-USD", "cost_basis": null,   "notes": "crypto"},
+    {"ticker": "AVGO",    "cost_basis": 67.06,  "notes": ""},
+    {"ticker": "GOOGL",   "cost_basis": 273.20, "notes": ""},
+    {"ticker": "MP",      "cost_basis": 46.81,  "notes": ""},
+    {"ticker": "VGT",     "cost_basis": 75.13,  "notes": ""},
+    {"ticker": "AMD",     "cost_basis": 89.87,  "notes": ""},
+    {"ticker": "VOO",     "cost_basis": 266.33, "notes": ""},
+    {"ticker": "LINK-USD","cost_basis": null,   "notes": "crypto"},
+    {"ticker": "SOL-USD", "cost_basis": null,   "notes": "crypto"},
+    {"ticker": "XRP-USD", "cost_basis": null,   "notes": "crypto"},
+    {"ticker": "NDAQ",    "cost_basis": 33.64,  "notes": ""},
+    {"ticker": "MSTR",    "cost_basis": 42.37,  "notes": ""},
+    {"ticker": "ADA-USD", "cost_basis": null,   "notes": "crypto"},
+    {"ticker": "CRWD",    "cost_basis": null,   "notes": ""},
+    {"ticker": "ASML",    "cost_basis": null,   "notes": ""},
+    {"ticker": "CEG",     "cost_basis": null,   "notes": ""},
+    {"ticker": "VRT",     "cost_basis": null,   "notes": ""},
+    {"ticker": "FCX",     "cost_basis": 87.47,  "notes": ""},
+    {"ticker": "CCJ",     "cost_basis": null,   "notes": ""}
+  ]
+}

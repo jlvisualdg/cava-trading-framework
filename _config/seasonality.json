@@ -1,0 +1,40 @@
+{
+  "_note": "Monthly bias + event-specific risk calendar. Events override monthly bias when active.",
+  "monthly_bias": {
+    "1":  0.3,
+    "2": -0.1,
+    "3":  0.0,
+    "4":  0.2,
+    "5": -0.1,
+    "6": -0.1,
+    "7":  0.2,
+    "8": -0.2,
+    "9": -0.3,
+    "10": 0.1,
+    "11": 0.3,
+    "12": 0.4
+  },
+  "strong_months": [11, 12, 1, 7],
+  "weak_months":   [8, 9, 5],
+  "opex_week_boost": 0.1,
+  "bias_threshold": 0.2,
+  "events": [
+    {
+      "name": "SpaceX IPO — Passive inclusion buying",
+      "start": "2026-06-12",
+      "end":   "2026-07-15",
+      "bias":   0.3,
+      "note":  "NASDAQ 100 inclusion forces passive funds to buy SpaceX at ~7.5% weight. Artificial demand supports tech/NASDAQ.",
+      "tickers_affected": ["QQQ", "VOO", "VGT", "CRWD", "AMD", "NVDA", "GOOGL"]
+    },
+    {
+      "name": "SpaceX IPO — Lockup unlock risk",
+      "start": "2026-07-15",
+      "end":   "2026-09-30",
+      "bias":  -0.4,
+      "note":  "SpaceX Q2 results publication triggers 20% lockup unlock. Passive funds must rebalance. Semiconductor ETFs at 2000-bubble leverage levels. Cava forecasts very deep August correction.",
+      "tickers_affected": ["QQQ", "VGT", "AMD", "NVDA", "CRWD", "ASML", "TSM"],
+      "risk_level": "HIGH"
+    }
+  ]
+}

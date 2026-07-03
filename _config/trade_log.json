@@ -1,0 +1,27 @@
+{
+  "trades": [
+    {
+      "date": "2026-05-30",
+      "ticker": "AMD",
+      "result": "LOSS"
+    },
+    {
+      "date": "2026-05-30",
+      "ticker": "SPY",
+      "result": "LOSS"
+    },
+    {
+      "date": "2026-05-30",
+      "ticker": "CRWD",
+      "result": "LOSS"
+    },
+    {
+      "date": "2026-05-30",
+      "ticker": "AMD",
+      "result": "WIN"
+    }
+  ],
+  "consecutive_losses": 0,
+  "drawdown_mode": false,
+  "note": "Log trades with: python cava.py --log WIN or --log LOSS [--ticker AMD]"
+}
