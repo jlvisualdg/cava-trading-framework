@@ -77,6 +77,7 @@ RS_PAIRS = [
     ["GLDM", "BNO",     "Gold vs oil (Cava ratio — base 43.5, target 69)"],  # Sprint 11 Jun-16
     ["URA",  "SPY",     "Uranium vs market"],
     ["SMH",  "QQQ",     "Semiconductors vs NASDAQ"],
+    ["RSP",  "SPY",     "Equal-weight vs cap-weight S&P500 (rotation health — RSP rising = broad bull, RSP falling = fragile concentration)"],  # Jul-07
 ]
 RS_RISING_MIN_PCT = 1.0   # ratio 1m change above this = numerator clearly leading
 

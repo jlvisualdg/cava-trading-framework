@@ -36,12 +36,17 @@ _m2 = _load("stages/02_regime_classifier/module.py")
 _m3 = _load("stages/03_gex_calculator/module.py")
 _m4 = _load("stages/04_sentiment_pulse/module.py")
 _m5 = _load("stages/05_signal_compiler/module.py")
+_m9  = _load("stages/09_volume_profile/module.py")   # Sprint 12: barrida/POST_FLUSH
+_m11 = _load("stages/11_smart_levels/module.py")     # Sprint 12: named-level sweeps
 
 macro_run     = _m1.run;  MacroRegime = _m1.MacroRegime
 regime_run    = _m2.run;  TrendRegime = _m2.TrendRegime
 gex_run       = _m3.run
 sentiment_run = _m4.run
 signal_run    = _m5.run;  Signal      = _m5.Signal
+vp_run        = _m9.run                               # volume profile + flush
+named_levels  = _m11.named_levels                     # cheap price-only sweep scan
+unusual_opts  = _m11.unusual_options                  # smart-money skew (options — heavier)
 
 colorama_init(autoreset=True)
 
@@ -134,6 +139,131 @@ def _record_signal(ticker, result, gex, regime, macro, spot, sentiment=None):
                            context=ctx)
     except Exception:
         pass
+
+
+# ── Sprint 12: deep pipeline (barrida / POST_FLUSH / named-level sweeps) ────────
+
+def _deep(ticker: str) -> dict:
+    """Run the entry-detection half of the pipeline (stages 9 + 11, price-only).
+    Cheap: volume profile is cached, named_levels is a daily-bar scan. No options.
+    Returns compact flags used by both holdings rows and the watchlist radar."""
+    out = {"flush": None, "flush_hvn": None, "flush_days": None,
+           "sweep": None, "nearest_level": None, "nearest_kind": None,
+           "dist_pct": None, "spot": None}
+    try:
+        vp = vp_run(ticker)
+        if not vp.get("error"):
+            fl = vp.get("flush", {}) or {}
+            out["flush"]      = fl.get("status")
+            out["flush_hvn"]  = fl.get("hvn")
+            out["flush_days"] = fl.get("days_ago")
+            out["spot"]       = vp.get("spot")
+    except Exception:
+        pass
+    try:
+        nl = named_levels(ticker)
+        if not nl.get("error"):
+            out["sweep"]         = nl.get("status")
+            out["nearest_level"] = nl.get("nearest_level")
+            out["nearest_kind"]  = nl.get("nearest_kind")
+            out["dist_pct"]      = nl.get("dist_pct")
+            out["spot"]          = out["spot"] or nl.get("spot")
+    except Exception:
+        pass
+    return out
+
+
+def _is_exhaustion(deep: dict) -> bool:
+    """Cava's 2nd condition: price swept a level/HVN and RECOVERED above it —
+    and did so RECENTLY. A POST_FLUSH from 3 weeks ago is stale; that entry has
+    already played out. Stage-11 POST_SWEEP is inherently recent (last 10 bars)."""
+    if deep.get("sweep") == "POST_SWEEP":
+        return True
+    if deep.get("flush") == "POST_FLUSH":
+        d = deep.get("flush_days")
+        return d is not None and d <= 7
+    return False
+
+
+def _is_active_sweep(deep: dict) -> bool:
+    """Sweep in progress — price at/below the level but not yet recovered."""
+    return (deep.get("flush") in ("FLUSH_ACTIVE", "AT_HVN")
+            or deep.get("sweep") == "APPROACHING_SWEEP")
+
+
+def _deep_tag(deep: dict) -> str:
+    """Short coloured flag for holdings rows."""
+    fl = deep.get("flush")
+    sw = deep.get("sweep")
+    if fl == "POST_FLUSH":
+        return _c(Fore.GREEN,  f"✅ POST-FLUSH ({deep.get('flush_hvn')}, {deep.get('flush_days')}d)")
+    if fl == "FLUSH_ACTIVE":
+        return _c(Fore.RED,    f"🔴 FLUSH ACTIVE (< {deep.get('flush_hvn')})")
+    if fl == "AT_HVN":
+        return _c(Fore.YELLOW, f"⚠ AT HVN {deep.get('flush_hvn')}")
+    if sw == "POST_SWEEP":
+        return _c(Fore.GREEN,  f"✅ SWEPT {deep.get('nearest_kind')} {deep.get('nearest_level')}")
+    if sw == "APPROACHING_SWEEP":
+        return _c(Fore.YELLOW, f"⚠ approaching {deep.get('nearest_level')}")
+    return ""
+
+
+def _entry_status(spot, entry: dict, deep: dict, signal: str) -> tuple:
+    """Classify a watchlist item: FIRING / APPROACHING / DORMANT.
+    Cava's 2-condition entry = price at documented level/zone AND an exhaustion
+    (sweep+recover) pattern. Items with no structured `entry` fall back to
+    barrida + BUY-signal detection."""
+    exh    = _is_exhaustion(deep)
+    active = _is_active_sweep(deep)
+    is_buy = signal == "BUY"
+
+    # ── No structured entry: rely on barrida + signal ──────────────────────────
+    if not entry or spot is None:
+        if is_buy and exh:
+            return "FIRING", "BUY signal + barrida (swept & recovered)"
+        if exh:
+            return "APPROACHING", "barrida printed — awaiting signal confirmation"
+        if is_buy:
+            return "APPROACHING", "BUY signal — no barrida yet"
+        if active:
+            return "APPROACHING", "sweep in progress"
+        return "DORMANT", "no setup"
+
+    # ── Structured entry: PRICE LOCATION is the hard gate ──────────────────────
+    # Cava buys when price has come DOWN into the zone — never chased above it.
+    # Exhaustion (recent sweep+recover) is the 2nd condition, checked only once
+    # price is actually at the zone. It can NOT override price being far above.
+    zone  = entry.get("zone")
+    sweep = entry.get("sweep_level")
+    require_exh = entry.get("require_exhaustion", True)
+    price_at = approaching = False
+    why = []
+
+    if zone:
+        lo, hi = zone[0], zone[1]
+        if lo * 0.95 <= spot < lo * 0.97:
+            approaching = True; why.append(f"just below zone ${lo}-{hi} (overshoot)")
+        elif lo * 0.97 <= spot <= hi * 1.01:
+            price_at = True; why.append(f"in entry zone ${lo}-{hi}")
+        elif hi * 1.01 < spot <= hi * 1.05:
+            approaching = True; why.append(f"~{round((spot-hi)/hi*100,1)}% above zone top ${hi}")
+        else:
+            why.append(f"${round(spot,2)} vs zone ${lo}-{hi}")
+    elif sweep:
+        # No zone — use the sweep level itself as the reference
+        if spot <= sweep * 1.03:
+            approaching = True; why.append(f"near sweep level ${sweep}")
+        else:
+            why.append(f"${round(spot,2)} above sweep ${sweep}")
+
+    if price_at and (exh or not require_exh):
+        tail = "" if not require_exh else " + fresh barrida"
+        return "FIRING", "; ".join(why) + tail
+    if price_at:
+        return "APPROACHING", "; ".join(why) + " — waiting for exhaustion pattern"
+    if approaching or active:
+        return "APPROACHING", "; ".join(why) if why else "sweep in progress"
+    return "DORMANT", "; ".join(why) if why else "price away from documented level"
 
 
 def _action(a):
@@ -231,7 +361,8 @@ def print_brief(portfolio, analyses, risk_pct):
         print(_c(Fore.RED, "\n  EXIT — signal has flipped"))
         for a in sells:
             tkr, spot, pnl, _ = _row(a, Fore.RED)
-            print(f"  {_c(Fore.RED, tkr):8}  spot ${spot:>8,.2f}  {pnl}")
+            tag = _deep_tag(a.get("deep") or {})
+            print(f"  {_c(Fore.RED, tkr):8}  spot ${spot:>8,.2f}  {pnl:12}  {tag}")
 
     if caution:
         print(_c(Fore.YELLOW, "\n  CAUTION — macro turned bearish, don't add more"))
@@ -251,7 +382,8 @@ def print_brief(portfolio, analyses, risk_pct):
         print(_c(Fore.CYAN, "\n  HOLD — thesis intact"))
         for a in holds:
             tkr, spot, pnl, _ = _row(a, Fore.CYAN)
-            print(f"  {_c(Fore.CYAN, tkr):8}  spot ${spot:>8,.2f}  {pnl}")
+            tag = _deep_tag(a.get("deep") or {})
+            print(f"  {_c(Fore.CYAN, tkr):8}  spot ${spot:>8,.2f}  {pnl:12}  {tag}")
 
     if errors:
         print(_c(Fore.WHITE, "\n  SKIPPED — no data"))
@@ -286,6 +418,75 @@ def print_brief(portfolio, analyses, risk_pct):
     print()
 
 
+def scan_watchlist(portfolio, risk_pct, sentiment) -> list:
+    """Sprint 12: run the full pipeline + deep entry-detection on every
+    watchlist ticker and classify each as FIRING / APPROACHING / DORMANT."""
+    results = []
+    for item in portfolio.get("watchlist", []):
+        tkr   = item["ticker"]
+        entry = item.get("entry")
+        try:
+            macro  = macro_run(tkr)
+            regime = regime_run(tkr)
+            gex    = gex_run(tkr)
+            result = signal_run(macro, regime, gex, sentiment, risk_pct,
+                                portfolio["account_total"])
+            sig    = result["signal"]
+            sig    = sig.value if hasattr(sig, "value") else str(sig)
+            spot   = gex.get("spot") or _spot_fallback(tkr)
+            deep   = _deep(tkr)
+            spot   = spot or deep.get("spot")
+            status, reason = _entry_status(spot, entry, deep, sig)
+            results.append({"ticker": tkr, "ok": True, "spot": spot,
+                            "signal": sig, "deep": deep, "status": status,
+                            "reason": reason, "entry": entry,
+                            "adx": regime.get("adx", 0),
+                            "regime": regime.get("regime").value if regime.get("regime") else ""})
+        except Exception as e:
+            results.append({"ticker": tkr, "ok": False, "error": str(e),
+                            "status": "DORMANT"})
+        print(".", end="", flush=True)
+    return results
+
+
+def print_watchlist_radar(watch_results):
+    W = 63
+    pri = {"FIRING": 0, "APPROACHING": 1, "DORMANT": 2}
+    watch_results.sort(key=lambda r: (pri.get(r.get("status"), 3), -(r.get("adx") or 0)))
+    firing  = [r for r in watch_results if r.get("status") == "FIRING"]
+    approam = [r for r in watch_results if r.get("status") == "APPROACHING"]
+    dormant = [r for r in watch_results if r.get("status") == "DORMANT" and r.get("ok")]
+    errors  = [r for r in watch_results if not r.get("ok")]
+
+    print()
+    print(_c(Fore.CYAN, "═" * W))
+    print(_c(Fore.WHITE, "  WATCHLIST ENTRY RADAR"))
+    print(_c(Fore.CYAN, "─" * W))
+
+    if firing:
+        print(_c(Fore.GREEN, "\n  🎯 ENTRY FIRING — Cava 2-condition setup met"))
+        for r in firing:
+            sp = f"${r['spot']:,.2f}" if r.get("spot") else "n/a"
+            print(f"  {_c(Fore.GREEN, r['ticker']):8}  {sp:>10}  {_deep_tag(r['deep'])}")
+            print(f"           → {r['reason']}")
+    if approam:
+        print(_c(Fore.YELLOW, "\n  ⏳ APPROACHING — near documented level / sweep forming"))
+        for r in approam:
+            sp = f"${r['spot']:,.2f}" if r.get("spot") else "n/a"
+            tag = _deep_tag(r["deep"]) if r.get("deep") else ""
+            print(f"  {_c(Fore.YELLOW, r['ticker']):8}  {sp:>10}  {tag}")
+            print(f"           → {r['reason']}")
+    if dormant:
+        names = ", ".join(r["ticker"] for r in dormant)
+        print(_c(Fore.WHITE, f"\n  💤 DORMANT ({len(dormant)}): {names}"))
+    if errors:
+        names = ", ".join(f"{r['ticker']}" for r in errors)
+        print(_c(Fore.WHITE, f"\n  ⚠ NO DATA ({len(errors)}): {names}"))
+        print(_c(Fore.WHITE, "     (EU/Freedom24 tickers — CSKR/RAM/IUCS — not on Yahoo; check manually)"))
+    print(_c(Fore.CYAN, "═" * W))
+    print()
+
+
 def main():
     p = argparse.ArgumentParser(description="CAVA Portfolio Brief")
     p.add_argument("--risk",     type=float, default=config.RISK_PCT)
@@ -293,6 +494,10 @@ def main():
     p.add_argument("--update",   nargs=3, metavar=("TICKER", "SHARES", "PRICE"),
                    help="Log a position: --update AMD 5.5 514.00")
     p.add_argument("--cash",     type=float, help="Update available cash: --cash 300")
+    p.add_argument("--no-watchlist", action="store_true",
+                   help="Skip the watchlist entry radar (faster brief)")
+    p.add_argument("--watchlist-only", action="store_true",
+                   help="Run only the watchlist entry radar, skip holdings")
     args = p.parse_args()
 
     # Handle position update and exit
@@ -315,28 +520,39 @@ def main():
     if args.no_cache:
         clear_cache()
 
-    print(f"\nScanning {len(tickers)} holdings", end="", flush=True)
     sentiment = sentiment_run("SPY")   # COT uses SPY/QQQ proxy for broad market
     analyses  = []
 
-    for ticker in tickers:
-        try:
-            macro  = macro_run(ticker)
-            regime = regime_run(ticker)
-            gex    = gex_run(ticker)
-            result = signal_run(macro, regime, gex, sentiment,
-                                args.risk, portfolio["account_total"])
-            spot   = gex.get("spot") or _spot_fallback(ticker)
-            analyses.append({"ticker": ticker, "ok": True, "macro": macro,
-                              "regime": regime, "gex": gex, "result": result, "spot": spot})
-            _record_signal(ticker, result, gex, regime, macro, spot, sentiment)
-        except Exception as e:
-            analyses.append({"ticker": ticker, "ok": False, "error": str(e),
-                              "regime": {"adx": 0}})
-        print(".", end="", flush=True)
+    if not args.watchlist_only:
+        print(f"\nScanning {len(tickers)} holdings", end="", flush=True)
+        for ticker in tickers:
+            try:
+                macro  = macro_run(ticker)
+                regime = regime_run(ticker)
+                gex    = gex_run(ticker)
+                result = signal_run(macro, regime, gex, sentiment,
+                                    args.risk, portfolio["account_total"])
+                spot   = gex.get("spot") or _spot_fallback(ticker)
+                deep   = _deep(ticker)               # Sprint 12: barrida on holdings too
+                analyses.append({"ticker": ticker, "ok": True, "macro": macro,
+                                  "regime": regime, "gex": gex, "result": result,
+                                  "spot": spot, "deep": deep})
+                _record_signal(ticker, result, gex, regime, macro, spot, sentiment)
+            except Exception as e:
+                analyses.append({"ticker": ticker, "ok": False, "error": str(e),
+                                  "regime": {"adx": 0}})
+            print(".", end="", flush=True)
+        print(" done\n")
+        print_brief(portfolio, analyses, args.risk)
 
-    print(" done\n")
-    print_brief(portfolio, analyses, args.risk)
+    # ── Sprint 12: watchlist entry radar ───────────────────────────────────────
+    if not args.no_watchlist:
+        wl = portfolio.get("watchlist", [])
+        if wl:
+            print(f"Scanning {len(wl)} watchlist tickers for entries", end="", flush=True)
+            watch_results = scan_watchlist(portfolio, args.risk, sentiment)
+            print(" done\n")
+            print_watchlist_radar(watch_results)
 
 
 if __name__ == "__main__":

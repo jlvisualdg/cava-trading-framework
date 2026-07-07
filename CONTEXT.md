@@ -235,9 +235,23 @@ These tickers use both frameworks: Dhandho for the core (DCA, hold forever) + CA
                created — append-only ledger of Cava's framework concepts with the WHY behind
                every config threshold. Update after every Cava video.
 
+## Sprint 12 — Watchlist Entry Radar
+- **Sprint 12:** The daily brief previously scanned holdings only (stages 1-5); the
+               watchlist was inert prose. Now: (1) holdings AND watchlist run the deep
+               entry-detection pipeline (stage 9 volume-profile flush + stage 11 named-level
+               sweeps) — `_deep()` in portfolio.py. (2) Watchlist items support a structured
+               `entry` schema (`zone`, `sweep_level`, `stop`, `require_exhaustion`) so the
+               system compares live price to Cava's documented levels. (3) New WATCHLIST
+               ENTRY RADAR section classifies each item FIRING / APPROACHING / DORMANT via
+               Cava's 2-condition entry: price IN zone (hard gate) + fresh barrida (≤7d
+               POST_FLUSH or POST_SWEEP). (4) Holdings rows now show barrida tags.
+               Flags: `--no-watchlist` (skip radar), `--watchlist-only` (radar only).
+               EU/Freedom24 tickers (CSKR/RAM/IUCS) not on Yahoo — flagged as NO DATA.
+
 ## Change Log
 | Date | Change |
 |---|---|
+| 2026-07-06 | Sprint 12: Watchlist Entry Radar. Deep pipeline (stage 9+11) now runs on holdings + watchlist. Structured `entry` triggers on watchlist items. FIRING/APPROACHING/DORMANT classification via price-in-zone + fresh barrida. RSP/SPY rotation pair added to RS engine. |
 | 2026-06-18 | Cava insights: turbulence window confirmed (May-Sep). SpaceX NOT the cause (rotation, $75B=0.1%). Real driver = FOMC/Warsh inflation fears (Cava says overdone). SOX 588 broke Fri = semi correction. SMH→SEMI leadership rotation. This is a DIP not a top. |
 | 2026-06-16 | Cava insights: gold bottom confirmed (barrida + sentiment extreme + transitory sellers). Oil summer trap (NYMEX Cushing <20M est Jun 19-20). Gold/Brent RS pair added. Framework overrides table added. |
 | 2026-06-12 | Sprint 11: signal context enrichment (conflicts/VIX/EUR-USD/global-liq saved per signal) + conflict-analysis in --report + cava_insights.md ledger |

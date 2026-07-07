@@ -5,6 +5,77 @@
 
 ---
 
+## 2026-07-07 — The Two-Indicator Trick to Not Have Fear + China Easing Confirmed + Rotation Map
+
+**Source:** Cava Monday video — VIX + implied correlation regime, rotation sectors, China easing, bubble math
+
+### The Two-Indicator Market Regime Signal (Cava's Core "No Fear" Trick)
+
+Two indicators used together define whether we're in a TOP or a ROTATION:
+
+| VIX (BIS) | Implied Correlation (SP500) | Regime | Action |
+|---|---|---|---|
+| **LOW** | **LOW** | **Rotation / Stock-picking phase** | Select sectors. NOT a top. |
+| Rising | Rising | Synchronized correction or bear | Reduce exposure. |
+| HIGH spike | HIGH spike | Trend reversal confirmed | April 2025, March 2026 examples |
+
+**Implied Correlation** (CBOE ticker: KCJ) measures whether S&P500 stocks move in sync. When low: stocks are diverging — some rising, some falling. This is healthy rotation. When high: everything drops together — that is a real top or crash.
+
+**NOW (July 2026): BOTH at lows** = "We are NOT in a top. We are in a rotation phase."
+- Confirmation examples from Cava's chart:
+  - March 2026: VIX rising + correlation rising → synchronized selloff (confirmed: it happened)
+  - April 2025: Both spiked → trend reversal confirmed
+  - July 2026: Both at lows → rotation ongoing, trend intact
+
+**Why this is the definitive anti-fear signal**: A genuine market top REQUIRES high and rising implied correlation (everything falls together). When correlation is low, there is no synchronized selling pressure — the money is just moving between sectors, not leaving the market.
+
+**Config implication**: This is Sprint 12 candidate — add KCJ implied correlation as Module 4 (sentiment) input. Until automated, use as manual weekly check: if both VIX and KCJ are low → hold positions, select sectors. See Sprint 12 notes below.
+
+### China PBoC Has RESUMED Injecting Liquidity — Confirmed
+
+The China tightening that suppressed gold and BTC for weeks is over.
+
+**What happened**: The US and China had a tacit/secret agreement to suppress oil prices during the Iran war. China reduced oil consumption by tightening domestic liquidity → gold weak, BTC weak.
+
+**NOW**: Iran deal is done → China no longer needs to suppress oil → **China has resumed injecting liquidity**.
+
+**The signal**: Gold and BTC are in a "corrective/lateral phase" right now — building the base for the next upleg. Cava's exact words: "they need one impulse to deploy an upward wave and resume the bullish path."
+
+**What to watch**: Our `CHINA_TIGHTENING` flag (CNY/USD >2%/3mo) flipping OFF = the resumption trigger. When it flips, GLDM/GDXJ adds are justified and MSTR thesis plays out.
+
+**Direct impact on positions**: GLDM, GDXJ, MSTR — all of these are in the lateral/base-building phase. The next upleg is coming, timing TBD by the CNY signal.
+
+### The Rotation Map — Current and Next Sectors
+
+**Phase 1 (ALREADY DONE — wait for pullback to enter):**
+- Biotech (Moderna/mRNA exploded Friday)
+- Pharmaceuticals
+- Insurance
+- These ran hard. The move is done. Wait for correction to find R:R entry.
+
+**Phase 2 (CURRENTLY CORRECTING — wait 1-2 weeks for base):**
+- Semiconductors (SMH, AMD, NVDA)
+- Memory stocks (MU, CSKR, DRAM)
+- Optics
+- AI infrastructure
+- These led March-June, now correcting normally. Not broken. Give them a base.
+
+**The breadth proof**: RSP (equal-weight S&P500) at ALL-TIME HIGHS while SPMO (momentum top 100) corrects = the money didn't leave the market, it rotated. The S&P500 is healthy beneath the surface.
+
+### The Bubble Argument Dismantled — SP500 Forward PER = 19x
+
+- SP500 forward PER for end-2026: **19x** (consensus analyst estimates)
+- 10Y bond yield: **~4.5%**
+- Earnings yield (1/19): **~5.3%** → stocks are cheaper than bonds on a yield basis
+- Hyperscalers investing **3% of US GDP** in AI infrastructure → economy accelerating, NOT recessionary
+- Government deficit **6.5% of GDP** → additional fiscal stimulus
+- Combined: US GDP could reach **4% growth by 2027**
+- Rising earnings → PER compresses over time → multiple is NOT stretched at 19x
+
+**The key rule**: Only central banks withdrawing liquidity can pop a bubble. VIX low + correlation low + China re-injecting + Fed maintaining = NO bubble pop imminent.
+
+---
+
 ## 2026-06-29 — M2 Growth as a Gold Valuation Floor + Chinese Citizens Fleeing Fiat
 
 **Source:** Cava Monday video — M2 framework, gold structural demand, Bitcoin equivalence, WEF (las maldades)
