@@ -482,7 +482,7 @@ def print_watchlist_radar(watch_results):
     if errors:
         names = ", ".join(f"{r['ticker']}" for r in errors)
         print(_c(Fore.WHITE, f"\n  ⚠ NO DATA ({len(errors)}): {names}"))
-        print(_c(Fore.WHITE, "     (EU/Freedom24 tickers — CSKR/RAM/IUCS — not on Yahoo; check manually)"))
+        print(_c(Fore.WHITE, "     (ticker not found on Yahoo — verify the symbol)"))
     print(_c(Fore.CYAN, "═" * W))
     print()
 
